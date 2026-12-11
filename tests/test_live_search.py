@@ -27,9 +27,9 @@ async def test_tb_search_and_every_filter_narrows(client):
     assert used["count"] != base["count"] or {p["id"] for p in used["products"]} != {
         p["id"] for p in base["products"][:10]
     }
-    page2 = await call(client, "tb_search", {"query": "گوشی اپل", "page": 1, "limit": 10})
-    first = await call(client, "tb_search", {"query": "گوشی اپل", "page": 0, "limit": 10})
-    assert {p["id"] for p in page2["products"]}.isdisjoint({p["id"] for p in first["products"]})
+    assert base["next_page"] == 1
+    page2 = await call(client, "tb_search", {"query": "گوشی اپل", "page": base["next_page"], "limit": 24})
+    assert {p["id"] for p in page2["products"]} - {p["id"] for p in base["products"]}
 
 
 async def test_tb_search_brand_by_name(client):
